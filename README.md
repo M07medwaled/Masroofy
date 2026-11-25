@@ -1,77 +1,26 @@
-## ملخص الـ AppBar
+## Authentication UI
 
+The Authentication module provides the initial user interface for the Masroofy application. It includes the following screens:
 
-عملت ملف خاص بالـ AppBar علشان أقدر أستخدمه في أكتر من صفحة، بدل ما أكرر نفس الكود في كل صفحة.
+### Pages
+- **Login Screen (`login.dart`):** Provides the user login interface.
+- **Sign Up Screen (`signup.dart`):** Provides the account registration interface.
+- **Forgot Password Screen (`forgotpassword.dart`):** Allows users to enter their email to request a password reset.
+- **Reset Link Sent Screen (`resetlinksent.dart`):** Displays a confirmation message after requesting a password reset and shows the submitted email address.
 
-**أول حاجة:**
+### Reusable UI Widgets
+The following reusable widgets were created to maintain a consistent design across the authentication screens:
 
-عملت Class اسمه `CustomAppBar`، وخليته يرث من `StatelessWidget` لأن الـ AppBar عندي بتعرض بيانات ثابتة بتتبعتلها، ومفيش فيها حالة داخلية محتاجة تتغير.
+- **CustomAppBar (`customAppBar.dart`):** A reusable app bar with a customizable title and optional back button.
+- **CustomButton (`customButton.dart`):** A reusable button component.
+- **CustomFormFields (`customFormFields.dart`):** Groups form fields inside a styled container with consistent spacing and padding.
+- **CustomTextField (`customTextfield.dart`):** A reusable text input field.
+- **CustomGreenText (`customGreenText.dart`):** A reusable green text component for interactive or highlighted text.
+- **CustomMixTextButton (`CustomMixTextButton.dart`):** Combines regular text with an interactive text button.
+- **CustomWallet (`customWallet.dart`):** A reusable wallet-related UI component.
 
-**تاني حاجة:**
-
-عملت متغيرين:
-
-- `title`: ده النص اللي هيظهر في الـ AppBar، وخليته إجباري باستخدام `required` علشان كل صفحة لازم يكون ليها عنوان.
-- `icon`: دي الأيقونة اللي هتظهر جنب العنوان، وخليتها اختيارية باستخدام `?` علشان ممكن صفحة تحتاج أيقونة وصفحة تانية لأ.
-
-**تالت حاجة:**
-
-استخدمت `PreferredSizeWidget` علشان أقدر أحط الـ `CustomAppBar` مباشرة في خاصية `appBar` داخل `Scaffold`.
-
-ولازم أحدد حجم الـ AppBar باستخدام `preferredSize`، واستخدمت `kToolbarHeight` علشان يكون ارتفاعها 56 زي الـ AppBar العادية.
-
-**رابع حاجة:**
-
-حطيت لون الخلفية داخل الـ `CustomAppBar` نفسها، علشان اللون يفضل ثابت في كل الصفحات ومضطرش أكتبه كل مرة.
-
-**في النهاية:**
-
-بقى عندي AppBar جاهزة لإعادة الاستخدام في أي صفحة، وكل اللي محتاج أغيره هو العنوان والأيقونة حسب احتياج الصفحة.
-
-
---------------------------------------------------------------------------------------
-## CustomWalletHeader Widget
-
-
-عملنا Widget باسم `CustomWalletHeader` علشان نستخدمها في أكتر من صفحة، زي صفحة Login وصفحة Register، بدل ما نكرر نفس التصميم في كل صفحة.
-
-**مكونات الـ Widget:**
-
-1. دايرة خضراء بداخلها أيقونة المحفظة.
-2. عنوان رئيسي.
-3. نص توضيحي تحت العنوان.
-
-**الفكرة من الـ Widget:**
-
-التصميم ثابت في كل الصفحات، لكن النصوص بتتغير حسب الصفحة اللي بنستخدمها فيها.
-
-علشان نحقق ده استخدمنا متغيرين:
-
-- `MainText`: لاستقبال العنوان الرئيسي.
-- `HinText`: لاستقبال النص التوضيحي.
-
-**طريقة الاستخدام:**
-
-في صفحة Login:
-
-```dart
-CustomWalletHeader(
-  MainText: 'Welcome back',
-  HinText: 'Sign in to Masroofy',
-),
-```
-
-في صفحة Register:
-
-```dart
-CustomWalletHeader(
-  MainText: 'Create Account',
-  HinText: 'Sign up to Masroofy',
-),
-```
-
-**ليه عملنا كده؟**
-
-بدل ما نكتب نفس التصميم مرتين، عملنا Widget واحدة قابلة لإعادة الاستخدام، وكل صفحة بتبعتلها النصوص الخاصة بيها.
-
-وده بيساعدنا نقلل تكرار الكود ويسهّل علينا تعديل التصميم بعد كده.
+### Current Implementation
+- Built the initial authentication screens and reusable UI components.
+- Organized the authentication module using a feature-based folder structure.
+- Focused on reusable components and consistent UI styling.
+- Authentication screens are currently UI-focused and are not yet fully connected to the backend or authentication services.
