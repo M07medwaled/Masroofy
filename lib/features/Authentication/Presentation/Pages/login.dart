@@ -1,0 +1,113 @@
+import 'package:family_financial/features/Authentication/Presentation/Pages/signup.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/customAppBar.dart';
+import '../Widgets/CustomMixTextButton.dart';
+import '../Widgets/customButton.dart';
+import '../Widgets/customFormFields.dart';
+import '../Widgets/customGreenText.dart';
+import '../Widgets/customWallet.dart';
+import '../Widgets/customTextfield.dart';
+import 'forgotpassword.dart';
+class Login extends StatefulWidget{
+  const Login({super.key});
+
+  @override
+  State<Login> createState() => _LoginState();
+
+  }
+
+class _LoginState extends State<Login> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(title: 'login',),
+
+      backgroundColor: const Color(0xFFF2F4F6),
+
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 10),
+
+                CustomWalletHeader(
+                    MainText: 'Welcome back',
+                    HinText: 'Sign in to Masroofy'),
+
+                SizedBox(height: 15),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: CustomFormFields(
+                    fields: [
+
+                      Customtextfield(
+                        title: 'Email',
+                        hint: 'name@example.com',
+                        icon: Icons.email_outlined,
+                      ),
+
+                      Customtextfield(
+                        title: 'Password',
+                        hint: 'Enter your password',
+                        icon: Icons.lock_outline,
+                        isPassword: true,
+                      ),
+
+                      SizedBox(height: 2),
+
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Customgreentext(
+                            text: 'Forgot Password?',
+                            ontap: (){
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ForgotPassword(),
+                                ),
+                              );
+                              print('Forgot Password');},),
+                      ),
+
+                      SizedBox(height: 2),
+
+                      CustomButton(text: "log in",ontap: (){
+                        print('log in');
+                      }),
+
+                      SizedBox(height: 2),
+
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 20),
+
+                CustomMixTextButton(
+                  mainText: 'Dont have an account?',
+                  buttonText: 'Sign Up',
+                  ontap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Signup(),
+                      ));
+                    print("To Create Account");
+                  },)
+
+
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+

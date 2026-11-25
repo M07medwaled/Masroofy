@@ -1,0 +1,10 @@
+/.gradle
+/captures/
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Signing keys - never upload
+key.properties
+**/*.keystore
+**/*.jks
