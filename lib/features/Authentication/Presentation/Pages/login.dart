@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/customAppBar.dart';
+import '../../../Home/Presentation/Pages/home_view.dart';
 import '../Widgets/CustomMixTextButton.dart';
 import '../Widgets/customButton.dart';
 import '../Widgets/customFormFields.dart';
@@ -77,9 +78,17 @@ class _LoginState extends State<Login> {
 
                       SizedBox(height: 2),
 
-                      CustomButton(text: "log in",ontap: (){
-                        print('log in');
-                      }),
+                      CustomButton(
+                        text: "log in",
+                        ontap: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const HomeView(),
+                            ),
+                          );
+                        },
+                      ),
 
                       SizedBox(height: 2),
 

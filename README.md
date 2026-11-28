@@ -24,3 +24,135 @@ The following reusable widgets were created to maintain a consistent design acro
 - Organized the authentication module using a feature-based folder structure.
 - Focused on reusable components and consistent UI styling.
 - Authentication screens are currently UI-focused and are not yet fully connected to the backend or authentication services.
+
+---
+
+## Home Dashboard
+
+The Home module provides an overview of the user's financial activities and current financial status.
+
+### Page
+- **Home View (`home_view.dart`):** Displays the main financial dashboard, including the user's balance, income, expenses, monthly budget, and recent transactions.
+
+### Reusable UI Widgets
+- **Balance Card (`balance_card.dart`):** Displays the user's current balance.
+- **Income & Expenses Card (`income_expenses_card.dart`):** Displays income and expense summaries.
+- **Monthly Budget Card (`monthly_budget_card.dart`):** Displays monthly budget information.
+- **Recent Transaction Item (`recent_transaction_item.dart`):** Displays individual recent transactions.
+
+### Data Model
+- **Transaction Model (`transaction_model.dart`):** Represents transaction data shared between the Home and Transactions modules.
+
+### Current Implementation
+- Created the Home dashboard UI.
+- Divided the dashboard into reusable and independent widgets.
+- Integrated the shared Custom AppBar and Bottom Navigation Bar.
+- Organized the Home module using a feature-based folder structure.
+
+---
+
+## Transactions UI
+
+The Transactions module provides an interface for viewing and managing financial transaction records.
+
+### Page
+- **Transactions View (`transactions_view.dart`):** Displays the user's transactions in an organized list.
+
+### Current Implementation
+- Created the Transactions screen UI.
+- Integrated the shared transaction model.
+- Connected the screen to the main application navigation.
+- Reused shared application components to maintain consistent UI styling.
+
+---
+
+## Add Transaction UI
+
+The Add Transaction module provides an interface for adding income and expense transactions.
+
+### Pages
+- **Add Transaction View (`add_transaction_view.dart`):** Provides the form for entering transaction details.
+- **Add Category View (`add_category_view.dart`):** Provides an interface for adding new transaction categories.
+
+### Reusable UI Widgets
+- **Amount Input (`amount_input.dart`):** Handles transaction amount input.
+- **Category Selector (`category_selector.dart`):** Allows users to select a transaction category.
+- **Date Selector (`date_selector.dart`):** Allows users to select the transaction date.
+- **Transaction Form Button (`transaction_form_button.dart`):** Provides the form submission button.
+- **Transaction Type Selector (`transaction_type_selector.dart`):** Allows users to choose between Income and Expense.
+
+### Current Implementation
+- Created the Add Transaction screen UI.
+- Separated transaction form components into reusable widgets.
+- Implemented transaction type selection.
+- Added category selection and date selection interfaces.
+- Created the Add Category screen.
+- Implemented a `CategoryData` model to pass category information between screens.
+
+---
+
+## Profile UI
+
+The Profile module provides an interface for displaying user information and managing profile-related settings.
+
+### Page
+- **Profile View (`profile_view.dart`):** Displays the user's profile information, financial details, settings, and reminders.
+
+### Reusable UI Widgets
+- **Profile Header (`profile_header.dart`):** Displays the user's profile information.
+- **Initial Balance Card (`initial_balance_card.dart`):** Displays the initial account balance.
+- **Profile Settings Card (`profile_settings_card.dart`):** Groups profile settings.
+- **Profile Menu Item (`profile_menu_item.dart`):** Provides reusable menu items for profile options.
+- **Profile Logout Button (`profile_logout_button.dart`):** Provides the logout interface.
+- **Reminders Card (`reminders_card.dart`):** Displays the reminders section.
+- **Reminder Item (`reminder_item.dart`):** Displays individual reminder information.
+
+### Current Implementation
+- Created the Profile screen UI based on the provided Figma design.
+- Divided the screen into independent reusable widgets.
+- Reused the shared Custom AppBar.
+- Organized profile-related components inside the Profile feature.
+- Focused on maintaining consistent styling and improving code reusability.
+
+---
+
+## Core Components
+
+The Core module contains shared components used across different application features.
+
+### Reusable Widgets
+- **Custom AppBar (`customAppBar.dart`):** A shared app bar with a customizable title and optional icon and callback.
+- **Custom Bottom Navigation Bar (`custom_bottom_navigation_bar.dart`):** A reusable bottom navigation component for navigating between the main application sections.
+
+### Current Implementation
+- Created shared UI components to avoid code duplication.
+- Reused common widgets across multiple screens.
+- Maintained consistent navigation and application styling.
+
+---
+
+## Main Application Navigation
+
+The application includes a custom bottom navigation bar that provides access to the main sections:
+
+- **Home:** Displays the financial dashboard.
+- **Transactions:** Displays transaction history.
+- **Add Transaction:** Opens the transaction creation screen.
+- **Profile:** Displays user profile and settings.
+
+The navigation components are designed to provide a consistent navigation experience across the application.
+
+---
+
+## Current Project Status
+
+- Completed the initial UI implementation of the Authentication module.
+- Developed the Home Dashboard UI.
+- Developed the Transactions screen UI.
+- Created the Add Transaction and Add Category screens.
+- Developed the Profile screen UI.
+- Created reusable widgets for different application features.
+- Organized the project using a feature-based folder structure.
+- Implemented shared navigation and application components.
+
+**Note:** The current development focuses primarily on the UI layer. Backend integration, database connectivity, and complete business logic are planned for future development.

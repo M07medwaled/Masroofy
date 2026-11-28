@@ -10,10 +10,10 @@ Future<void> main() async {
   //   options: DefaultFirebaseOptions.currentPlatform,
   // );
 
-  runApp(familyAss());
+  runApp(FamilyAss());
 }
 
-class familyAss extends StatelessWidget {
+class FamilyAss extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
