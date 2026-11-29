@@ -84,7 +84,9 @@ class _LoginState extends State<Login> {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const HomeView(),
+                              builder: (context) => const HomeView(
+                                recentTransactions: [],
+                              ),
                             ),
                           );
                         },
