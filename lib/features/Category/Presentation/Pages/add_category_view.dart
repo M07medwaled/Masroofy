@@ -1,8 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'Widgets/transaction_type_selector.dart';
-
+import '../../../Transactions/Presentation/Pages/Widgets/transaction_type_selector.dart';
 // البيانات التي سترجع إلى صفحة Add Transaction
 class CategoryData {
   final String name;
@@ -136,64 +135,66 @@ class _AddCategoryViewState extends State<AddCategoryView> {
                           ),
                         ],
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'LIVE PREVIEW',
-                            style: TextStyle(
-                              color: Color(0xFF55615F),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.6,
+                      child: Center(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'LIVE PREVIEW',
+                              style: TextStyle(
+                                color: Color(0xFF55615F),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.6,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF2F4F6),
-                              borderRadius: BorderRadius.circular(9999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 12,
-                                  height: 12,
-                                  decoration: BoxDecoration(
-                                    color: selectedColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    nameController.text.isEmpty
-                                        ? 'Category Name'
-                                        : nameController.text,
-                                    style: const TextStyle(
-                                      color: Color(0xFF191C1E),
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
+                            const SizedBox(height: 24),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF2F4F6),
+                                borderRadius: BorderRadius.circular(9999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 12,
+                                    height: 12,
+                                    decoration: BoxDecoration(
+                                      color: selectedColor,
+                                      shape: BoxShape.circle,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  selectedType,
-                                  style: const TextStyle(
-                                    color: Color(0xFF5B6765),
-                                    fontSize: 12,
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      nameController.text.isEmpty
+                                          ? 'Category Name'
+                                          : nameController.text,
+                                      style: const TextStyle(
+                                        color: Color(0xFF191C1E),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    selectedType,
+                                    style: const TextStyle(
+                                      color: Color(0xFF5B6765),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
 

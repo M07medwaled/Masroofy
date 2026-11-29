@@ -26,6 +26,7 @@ The following reusable widgets were created to maintain a consistent design acro
 - Authentication screens are currently UI-focused and are not yet fully connected to the backend or authentication services.
 
 ---
+---
 
 ## Home Dashboard
 
@@ -156,3 +157,57 @@ The navigation components are designed to provide a consistent navigation experi
 - Implemented shared navigation and application components.
 
 **Note:** The current development focuses primarily on the UI layer. Backend integration, database connectivity, and complete business logic are planned for future development.
+
+---
+---
+
+## Additional Development & Enhancements
+
+This section documents the additional development, UI improvements, and code organization carried out after the initial implementation.
+
+### Authentication
+- Updated the Login screen UI.
+
+### Home Dashboard
+- Updated the Home screen and its integration with other application features.
+
+### Profile
+- Enhanced the Profile screen.
+- Integrated navigation to the Category Management screen.
+
+### Category Management
+- Created a dedicated Category Management screen (`category_view.dart`).
+- Added a Category Model (`category_model.dart`).
+- Organized category-related files into a separate Category feature.
+- Integrated the existing Add Category screen.
+- Added an Edit Category screen.
+- Implemented category creation, editing, and deletion interactions.
+- Added a delete confirmation dialog.
+- Added an empty state for categories.
+- Improved category list design with colored side indicators.
+
+### Transactions Enhancements
+- Improved the Transactions screen UI.
+- Added transaction search functionality.
+- Added transaction filtering functionality.
+- Created a dedicated Transaction Filter Button.
+- Created a Transaction Filter Sheet.
+- Added filtering options for transaction type, category, timeframe, custom date range, and amount range.
+- Created an Edit Transaction screen.
+- Improved transaction list item presentation.
+
+### Code Organization & Integration
+- Reorganized Add Transaction-related files into the Transactions feature.
+- Moved category-related functionality into a dedicated Category feature.
+- Reorganized reusable transaction form widgets.
+- Improved navigation and integration between application features.
+- Continued using reusable components and the existing feature-based architecture.
+
+### Development Status
+- Implemented the additional UI screens and interactions.
+- Improved the organization and separation of application features.
+- Extended the existing application without replacing the initial implementation.
+- Backend integration and persistent storage remain separate development tasks where not yet implemented.
+
+---
+---

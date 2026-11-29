@@ -6,13 +6,13 @@ import '../../../../Core/Widgets/custom_bottom_navigation_bar.dart';
 
 import '../../../Profile/Presentation/Pages/profile_view.dart';
 import '../../../Transactions/Presentation/Pages/transactions_view.dart';
-import '../../../addTransaction/Presentation/Pages/add_transaction_view.dart';
+import '../../../Transactions/Presentation/Pages/add_transaction_view.dart';
+import '../../../Category/Data/Models/category_model.dart';
 import '../../Data/Models/transaction_model.dart';
 import 'Widgets/balance_card.dart';
 import 'Widgets/income_expenses_card.dart';
 import 'Widgets/monthly_budget_card.dart';
 import 'Widgets/recent_transaction_item.dart';
-
 
 
 class HomeView extends StatefulWidget {
@@ -51,6 +51,137 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   int currentIndex = 0;
+  final List<CategoryData> categories = [
+    // Income Categories
+    CategoryData(
+      name: 'Salary',
+      type: 'Income',
+      color: Color(0xFF0F766E),
+    ),
+    CategoryData(
+      name: 'Freelance',
+      type: 'Income',
+      color: Color(0xFF16A34A),
+    ),
+    CategoryData(
+      name: 'Investment',
+      type: 'Income',
+      color: Color(0xFF0284C7),
+    ),
+    CategoryData(
+      name: 'Gift',
+      type: 'Income',
+      color: Color(0xFF8B5CF6),
+    ),
+
+    // Expense Categories
+    CategoryData(
+      name: 'Groceries',
+      type: 'Expense',
+      color: Color(0xFF16A34A),
+    ),
+    CategoryData(
+      name: 'Coffee & Dining',
+      type: 'Expense',
+      color: Color(0xFFD97706),
+    ),
+    CategoryData(
+      name: 'Transport',
+      type: 'Expense',
+      color: Color(0xFF0284C7),
+    ),
+    CategoryData(
+      name: 'Utilities',
+      type: 'Expense',
+      color: Color(0xFF6366F1),
+    ),
+  ];
+  List<TransactionModel> demoTransactions = [
+    TransactionModel(
+      title: 'Monthly Salary',
+      category: 'Salary',
+      amount: 15000,
+      date: DateTime.now(),
+      isIncome: true,
+    ),
+    TransactionModel(
+      title: 'Grocery Shopping',
+      category: 'Groceries',
+      amount: 850,
+      date: DateTime.now(),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Restaurant Dinner',
+      category: 'Food',
+      amount: 450,
+      date: DateTime.now(),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Freelance Project',
+      category: 'Freelance',
+      amount: 2500,
+      date: DateTime.now().subtract(
+        const Duration(days: 1),
+      ),
+      isIncome: true,
+    ),
+    TransactionModel(
+      title: 'Uber Ride',
+      category: 'Transport',
+      amount: 120,
+      date: DateTime.now().subtract(
+        const Duration(days: 1),
+      ),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Medical Checkup',
+      category: 'Health',
+      amount: 700,
+      date: DateTime.now().subtract(
+        const Duration(days: 2),
+      ),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Monthly Salary Bonus',
+      category: 'Salary',
+      amount: 3000,
+      date: DateTime.now().subtract(
+        const Duration(days: 3),
+      ),
+      isIncome: true,
+    ),
+    TransactionModel(
+      title: 'Electricity Bill',
+      category: 'Utilities',
+      amount: 600,
+      date: DateTime.now().subtract(
+        const Duration(days: 4),
+      ),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Supermarket Shopping',
+      category: 'Groceries',
+      amount: 1200,
+      date: DateTime.now().subtract(
+        const Duration(days: 5),
+      ),
+      isIncome: false,
+    ),
+    TransactionModel(
+      title: 'Taxi Ride',
+      category: 'Transport',
+      amount: 90,
+      date: DateTime.now().subtract(
+        const Duration(days: 7),
+      ),
+      isIncome: false,
+    ),
+  ];
 
   static const Color primaryColor = Color(0xFF0F766E);
   static const Color backgroundColor = Color(0xFFF8F9FB);
@@ -62,9 +193,24 @@ class _HomeViewState extends State<HomeView> {
     final pages = [
       _buildHomeContent(),
       TransactionsView(
-        transactions: widget.recentTransactions,
+        // transactions: widget.recentTransactions,
+        transactions: demoTransactions,
+        // transactions: [],
+        // transactions: null,
+        onAddTransaction: () {
+          setState(() {
+            currentIndex = 2;
+          });
+        },
+        // categories: [],
+        categories: categories,
       ),
-      const AddTransactionView(),
+      AddTransactionView(
+        categories: categories,
+        onCategoriesChanged: () {
+          setState(() {});
+        },
+      ),
       ProfileView(
         userName: widget.userName ?? 'User',
       ),

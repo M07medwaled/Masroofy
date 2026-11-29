@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../Category/Presentation/Pages/category_view.dart';
 import 'Widgets/initial_balance_card.dart';
 import 'Widgets/profile_header.dart';
 import 'Widgets/profile_logout_button.dart';
@@ -56,7 +57,12 @@ class ProfileView extends StatelessWidget {
             // Profile Settings
             ProfileSettingsCard(
               onManageCategories: () {
-                // TODO: Navigate to Manage Categories
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CategoriesView(),
+                  ),
+                );
               },
               onMonthlyBudget: () {
                 // TODO: Navigate to Monthly Budget

@@ -1,17 +1,25 @@
 
 import 'package:flutter/material.dart';
 
+
+import '../../../Category/Data/Models/category_model.dart';
+
 import 'Widgets/amount_input.dart';
 import 'Widgets/category_selector.dart';
 import 'Widgets/date_selector.dart';
 import 'Widgets/transaction_form_button.dart';
 import 'Widgets/transaction_type_selector.dart';
-import 'add_category_view.dart';
-
-
+import '../../../Category/Presentation/Pages/add_category_view.dart' hide CategoryData;
 
 class AddTransactionView extends StatefulWidget {
-  const AddTransactionView({super.key});
+  final List<CategoryData> categories;
+  final VoidCallback onCategoriesChanged;
+
+  const AddTransactionView({
+    super.key,
+    required this.categories,
+    required this.onCategoriesChanged,
+  });
 
   @override
   State<AddTransactionView> createState() =>
@@ -31,44 +39,23 @@ class _AddTransactionViewState extends State<AddTransactionView> {
 
   DateTime selectedDate = DateTime.now();
 
-  final List<String> incomeCategories = [
-    'Salary',
-    'Freelance',
-    'Investment',
-    'Gift',
-  ];
-
-  final List<String> expenseCategories = [
-    'Groceries',
-    'Coffee & Dining',
-    'Transport',
-    'Utilities',
-  ];
-
-  List<String> get categories {
-    return selectedType == 'Income'
-        ? incomeCategories
-        : expenseCategories;
+  List<CategoryData> get availableCategories {
+    return widget.categories
+        .where((category) => category.type == selectedType)
+        .toList();
   }
 
-  final Map<String, Color> incomeCategoryColors = {
-    'Salary': const Color(0xFF0F766E),
-    'Freelance': const Color(0xFF16A34A),
-    'Investment': const Color(0xFF0284C7),
-    'Gift': const Color(0xFF8B5CF6),
-  };
-
-  final Map<String, Color> expenseCategoryColors = {
-    'Groceries': const Color(0xFF16A34A),
-    'Coffee & Dining': const Color(0xFFD97706),
-    'Transport': const Color(0xFF0284C7),
-    'Utilities': const Color(0xFF6366F1),
-  };
+  List<String> get categories {
+    return availableCategories
+        .map((category) => category.name)
+        .toList();
+  }
 
   Map<String, Color> get categoryColors {
-    return selectedType == 'Income'
-        ? incomeCategoryColors
-        : expenseCategoryColors;
+    return {
+      for (var category in availableCategories)
+        category.name: category.color,
+    };
   }
 
   @override
@@ -81,10 +68,10 @@ class _AddTransactionViewState extends State<AddTransactionView> {
   void changeTransactionType(String value) {
     setState(() {
       selectedType = value;
-      selectedCategory = categories.first;
+      selectedCategory =
+      categories.isNotEmpty ? categories.first : null;
     });
   }
-
 
   void saveTransaction() {
     // Get amount from TextField
@@ -134,7 +121,6 @@ class _AddTransactionViewState extends State<AddTransactionView> {
     );
   }
 
-
   Future<void> openAddCategory() async {
     final newCategory = await Navigator.push<CategoryData>(
       context,
@@ -150,25 +136,22 @@ class _AddTransactionViewState extends State<AddTransactionView> {
     if (newCategory == null) return;
 
     setState(() {
-      if (newCategory.type == 'Income') {
-        if (!incomeCategories.contains(newCategory.name)) {
-          incomeCategories.add(newCategory.name);
-        }
+      final categoryExists = widget.categories.any(
+            (category) =>
+        category.name.toLowerCase() ==
+            newCategory.name.toLowerCase() &&
+            category.type == newCategory.type,
+      );
 
-        incomeCategoryColors[newCategory.name] =
-            newCategory.color;
-      } else {
-        if (!expenseCategories.contains(newCategory.name)) {
-          expenseCategories.add(newCategory.name);
-        }
-
-        expenseCategoryColors[newCategory.name] =
-            newCategory.color;
+      if (!categoryExists) {
+        widget.categories.add(newCategory);
       }
 
       selectedType = newCategory.type;
       selectedCategory = newCategory.name;
     });
+
+    widget.onCategoriesChanged();
   }
 
   @override
