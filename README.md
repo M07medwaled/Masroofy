@@ -209,5 +209,31 @@ This section documents the additional development, UI improvements, and code org
 - Extended the existing application without replacing the initial implementation.
 - Backend integration and persistent storage remain separate development tasks where not yet implemented.
 
+
+
+### Edit Transaction Screen
+- Restored the original Edit Transaction screen UI and layout.
+- Preserved the existing transaction editing functionality.
+- Integrated the reusable `DeleteConfirmationDialog` instead of the default `AlertDialog`.
+- Added a dynamic deletion confirmation message displaying the transaction amount and category.
+- Preserved input validation for amount, description, and category.
+
+### Categories Management Screen
+- Integrated the reusable `DeleteConfirmationDialog` into the category deletion process.
+- Added the selected category name to the deletion confirmation message.
+- Preserved the existing category management functionality:
+    - Add Category.
+    - Edit Category.
+    - Delete Category.
+- Kept the existing UI design unchanged.
+
+### Delete Confirmation Dialog
+- Updated the reusable `DeleteConfirmationDialog` widget.
+- Added a background blur effect using `BackdropFilter` and `ImageFilter.blur`.
+- Applied blur with `sigmaX: 5` and `sigmaY: 5`.
+- Preserved the original dialog design, colors, buttons, and layout.
+- Made the blur effect reusable across different screens.
+
+
 ---
 ---

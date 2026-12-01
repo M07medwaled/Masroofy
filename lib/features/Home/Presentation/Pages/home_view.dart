@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../Core/Widgets/customAppBar.dart';
 import '../../../../Core/Widgets/custom_bottom_navigation_bar.dart';
 
+import '../../../Notifications/Presentation/Pages/notifications_view.dart';
 import '../../../Profile/Presentation/Pages/profile_view.dart';
 import '../../../Transactions/Presentation/Pages/transactions_view.dart';
 import '../../../Transactions/Presentation/Pages/add_transaction_view.dart';
@@ -227,7 +228,14 @@ class _HomeViewState extends State<HomeView> {
             ? 'Add Transaction'
             : 'Profile',
         icon: Icons.notifications_none,
-        ontap: widget.onNotificationsTap,
+        ontap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const NotificationsView(),
+            ),
+          );
+        },
       ),
       body: IndexedStack(
         index: currentIndex,

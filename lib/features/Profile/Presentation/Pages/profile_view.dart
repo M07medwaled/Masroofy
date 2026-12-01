@@ -7,6 +7,7 @@ import 'Widgets/profile_header.dart';
 import 'Widgets/profile_logout_button.dart';
 import 'Widgets/profile_settings_card.dart';
 import 'Widgets/reminders_card.dart';
+import 'monthly_budget_view.dart';
 
 
 
@@ -65,7 +66,12 @@ class ProfileView extends StatelessWidget {
                 );
               },
               onMonthlyBudget: () {
-                // TODO: Navigate to Monthly Budget
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MonthlyBudgetView(),
+                  ),
+                );
               },
             ),
 

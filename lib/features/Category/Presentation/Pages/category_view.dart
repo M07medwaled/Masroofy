@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/delete_confirmation_dialog.dart';
 import 'add_category_view.dart';
 import 'edit_category_view.dart';
 import '../../Data/Models/category_model.dart' as model;
@@ -77,43 +78,23 @@ class _CategoriesViewState extends State<CategoriesView> {
   }
 
   // Delete Category
+  // Delete Category
   void deleteCategory(int index) {
+    final category = categories[index];
 
     showDialog(
       context: context,
       builder: (dialogContext) {
-
-        return AlertDialog(
-          title: const Text('Delete Category'),
-
-          content: Text(
-            'Are you sure you want to delete ${categories[index].name}?',
-          ),
-
-          actions: [
-
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Cancel'),
-            ),
-
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  categories.removeAt(index);
-                });
-
-                Navigator.pop(dialogContext);
-              },
-
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
+        return DeleteConfirmationDialog(
+          title: 'Delete Category?',
+          message:
+          'Are you sure you want to delete "${category.name}"? This action cannot be undone.',
+          confirmText: 'Delete',
+          onConfirm: () {
+            setState(() {
+              categories.removeAt(index);
+            });
+          },
         );
       },
     );
