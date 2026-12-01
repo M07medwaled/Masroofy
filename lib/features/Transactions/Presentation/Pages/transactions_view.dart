@@ -207,7 +207,6 @@ class _TransactionsViewState extends State<TransactionsView> {
       for (final key in sortedKeys) key: groups[key]!,
     };
   }
-
   @override
   Widget build(BuildContext context) {
     final transactions = filteredTransactions;

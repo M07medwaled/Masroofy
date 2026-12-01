@@ -2,9 +2,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../Home/Data/Models/transaction_model.dart';
-
 import '../../../Category/Data/Models/category_model.dart';
-import '../../../Category/Presentation/Pages/add_category_view.dart' hide CategoryData;
+import '../../../Category/Presentation/Pages/add_category_view.dart'
+    hide CategoryData;
+
+import '../../../../core/widgets/delete_confirmation_dialog.dart';
 
 class EditTransactionView extends StatefulWidget {
   final TransactionModel transaction;
@@ -92,7 +94,7 @@ class _EditTransactionViewState extends State<EditTransactionView> {
       ),
     );
 
-    if (newCategory == null) return;
+    if (!mounted || newCategory == null) return;
 
     setState(() {
       final categoryExists = widget.categories.any(
@@ -172,33 +174,22 @@ class _EditTransactionViewState extends State<EditTransactionView> {
     Navigator.pop(context, updatedTransaction);
   }
 
+  // Delete Transaction
   void deleteTransaction() {
+    final amount = widget.transaction.amount ?? 0;
+    final category = widget.transaction.category ?? 'Other';
+
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Delete Transaction'),
-          content: const Text(
-            'Are you sure you want to delete this transaction?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                Navigator.pop(context, 'deleted');
-              },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: expenseColor),
-              ),
-            ),
-          ],
+        return DeleteConfirmationDialog(
+          title: 'Delete Transaction?',
+          message:
+          'Are you sure you want to delete this transaction (${amount.toStringAsFixed(0)} EGP for $category)? This action cannot be undone.',
+          confirmText: 'Delete',
+          onConfirm: () {
+            Navigator.pop(context, 'deleted');
+          },
         );
       },
     );
