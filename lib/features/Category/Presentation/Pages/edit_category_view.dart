@@ -66,6 +66,7 @@ class _EditCategoryViewState extends State<EditCategoryView> {
     }
 
     final updatedCategory = CategoryData(
+      id: widget.category.id,
       name: name,
       type: widget.category.type,
       color: selectedColor,

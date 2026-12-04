@@ -11,14 +11,20 @@ import 'Widgets/transaction_form_button.dart';
 import 'Widgets/transaction_type_selector.dart';
 import '../../../Category/Presentation/Pages/add_category_view.dart' hide CategoryData;
 
+import '../../../../core/utils/app_messages.dart';
+import '../../../Category/Data/Repositories/category_repository.dart';
+import '../../Data/Repositories/transaction_repository.dart';
+
 class AddTransactionView extends StatefulWidget {
-  final List<CategoryData> categories;
+    final List<CategoryData> categories;
   final VoidCallback onCategoriesChanged;
+  final Future<void> Function() onTransactionsChanged;
 
   const AddTransactionView({
     super.key,
     required this.categories,
     required this.onCategoriesChanged,
+    required this.onTransactionsChanged,
   });
 
   @override
@@ -35,7 +41,8 @@ class _AddTransactionViewState extends State<AddTransactionView> {
 
   String selectedType = 'Income';
 
-  String? selectedCategory = 'Salary';
+  String? selectedCategory;
+  bool _saving = false;
 
   DateTime selectedDate = DateTime.now();
 
@@ -73,84 +80,85 @@ class _AddTransactionViewState extends State<AddTransactionView> {
     });
   }
 
-  void saveTransaction() {
-    // Get amount from TextField
+  Future<void> saveTransaction() async {
+    if (_saving) return;
+
     final amountText = amountController.text.trim();
 
-    // Check if amount is empty
     if (amountText.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter the amount'),
-        ),
-      );
+      showAppMessage(context, 'Please enter the amount');
       return;
     }
 
-    // Convert amount to double
     final amount = double.tryParse(amountText);
-
-    // Check if amount is valid
     if (amount == null || !amount.isFinite || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid amount'),
-        ),
-      );
+      showAppMessage(context, 'Please enter a valid amount');
       return;
     }
 
-    // Check category
-    if (selectedCategory == null ||
-        !categories.contains(selectedCategory)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a category'),
-        ),
-      );
+    if (selectedCategory == null || !categories.contains(selectedCategory)) {
+      showAppMessage(context, 'Please select a category');
       return;
     }
 
-    // All validations passed
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Transaction details are valid! Database saving comes next.',
-        ),
-      ),
-    );
+    final category =
+        availableCategories.firstWhere((c) => c.name == selectedCategory);
+
+    setState(() => _saving = true);
+    try {
+      await TransactionRepository().add(
+        categoryId: category.id!,
+        amount: amount,
+        isIncome: selectedType == 'Income',
+        description: descriptionController.text.trim(),
+        date: selectedDate,
+      );
+      if (!mounted) return;
+      amountController.clear();
+      descriptionController.clear();
+      selectedDate = DateTime.now();
+      showAppMessage(context, 'Transaction saved', isError: false);
+      await widget.onTransactionsChanged();
+    } catch (e) {
+      if (mounted) showAppMessage(context, dbErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> openAddCategory() async {
     final newCategory = await Navigator.push<CategoryData>(
       context,
       MaterialPageRoute(
-        builder: (context) {
-          return AddCategoryView(
-            selectedType: selectedType,
-          );
-        },
+        builder: (context) => AddCategoryView(selectedType: selectedType),
       ),
     );
+    if (newCategory == null || !mounted) return;
 
-    if (newCategory == null) return;
+    final existing = widget.categories
+        .where((c) =>
+            c.name.toLowerCase() == newCategory.name.toLowerCase() &&
+            c.type == newCategory.type)
+        .toList();
+
+    CategoryData saved;
+    if (existing.isNotEmpty) {
+      saved = existing.first;
+    } else {
+      try {
+        saved = await CategoryRepository().add(newCategory);
+      } catch (e) {
+        if (mounted) showAppMessage(context, dbErrorMessage(e));
+        return;
+      }
+    }
+    if (!mounted) return;
 
     setState(() {
-      final categoryExists = widget.categories.any(
-            (category) =>
-        category.name.toLowerCase() ==
-            newCategory.name.toLowerCase() &&
-            category.type == newCategory.type,
-      );
-
-      if (!categoryExists) {
-        widget.categories.add(newCategory);
-      }
-
-      selectedType = newCategory.type;
-      selectedCategory = newCategory.name;
+      if (existing.isEmpty) widget.categories.add(saved);
+      selectedType = saved.type;
+      selectedCategory = saved.name;
     });
-
     widget.onCategoriesChanged();
   }
 

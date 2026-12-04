@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/delete_confirmation_dialog.dart';
 import 'add_category_view.dart';
 import 'edit_category_view.dart';
-import '../../Data/Models/category_model.dart' as model;
+import '../../../../core/utils/app_messages.dart';
+import '../../Data/Models/category_model.dart';
+import '../../Data/Repositories/category_repository.dart';
 
 class CategoriesView extends StatefulWidget {
   const CategoriesView({super.key});
@@ -14,70 +16,75 @@ class CategoriesView extends StatefulWidget {
 }
 
 class _CategoriesViewState extends State<CategoriesView> {
+  final _repo = CategoryRepository();
+  List<CategoryData> categories = [];
+  bool _loading = true;
 
-  List<CategoryData> categories = [
-    CategoryData(
-      name: 'Food & Drinks',
-      type: 'Expense',
-      color: const Color(0xFF0F766E),
-    ),
-    CategoryData(
-      name: 'Salary',
-      type: 'Income',
-      color: const Color(0xFF16A34A),
-    ),
-    CategoryData(
-      name: 'Transportation',
-      type: 'Expense',
-      color: const Color(0xFF0284C7),
-    ),
-    CategoryData(
-      name: 'Shopping',
-      type: 'Expense',
-      color: const Color(0xFFD97706),
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await _repo.getAll();
+      if (!mounted) return;
+      setState(() {
+        categories = data;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      showAppMessage(context, dbErrorMessage(e));
+    }
+  }
 
   // Add Category
-  void addCategory(CategoryData category) {
-    setState(() {
-      categories.add(category);
-    });
+  Future<void> addCategory(CategoryData category) async {
+    try {
+      await _repo.add(category);
+      await _load();
+    } catch (e) {
+      if (mounted) showAppMessage(context, dbErrorMessage(e));
+    }
   }
 
   // Edit Category
   Future<void> editCategory(int index) async {
+    final category = categories[index];
 
-    CategoryData category = categories[index];
+    bool hasTxns = false;
+    try {
+      hasTxns = await _repo.hasTransactions(category.id!);
+    } catch (_) {}
+    if (!mounted) return;
 
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => EditCategoryView(
-          category: model.CategoryData(
-            name: category.name,
-            type: category.type,
-            color: category.color,
-          ),
-          hasTransactions: false,
+          category: category,
+          hasTransactions: hasTxns,
         ),
       ),
     );
-
     if (!mounted) return;
 
-    if (result is model.CategoryData) {
-      setState(() {
-        categories[index] = CategoryData(
-          name: result.name,
-          type: result.type,
-          color: result.color,
-        );
-      });
+    try {
+      if (result is CategoryData) {
+        await _repo.update(result);
+        await _load();
+      } else if (result == 'deleted') {
+        await _repo.delete(category.id!);
+        await _load();
+      }
+    } catch (e) {
+      if (mounted) showAppMessage(context, dbErrorMessage(e));
     }
   }
 
-  // Delete Category
   // Delete Category
   void deleteCategory(int index) {
     final category = categories[index];
@@ -88,12 +95,15 @@ class _CategoriesViewState extends State<CategoriesView> {
         return DeleteConfirmationDialog(
           title: 'Delete Category?',
           message:
-          'Are you sure you want to delete "${category.name}"? This action cannot be undone.',
+              'Are you sure you want to delete "${category.name}"? This action cannot be undone.',
           confirmText: 'Delete',
-          onConfirm: () {
-            setState(() {
-              categories.removeAt(index);
-            });
+          onConfirm: () async {
+            try {
+              await _repo.delete(category.id!);
+              await _load();
+            } catch (e) {
+              if (mounted) showAppMessage(context, dbErrorMessage(e));
+            }
           },
         );
       },
@@ -177,7 +187,9 @@ class _CategoriesViewState extends State<CategoriesView> {
 
             // Categories List
             Expanded(
-              child: categories.isEmpty
+            child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : categories.isEmpty
 
                   ? Center(
                 child: Column(

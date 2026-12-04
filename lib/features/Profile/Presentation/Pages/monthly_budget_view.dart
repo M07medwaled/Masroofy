@@ -1,8 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/widgets/customAppBar.dart';
+import '../../../../core/utils/app_messages.dart';
 
 class MonthlyBudgetView extends StatefulWidget {
   const MonthlyBudgetView({super.key});
@@ -12,23 +14,20 @@ class MonthlyBudgetView extends StatefulWidget {
 }
 
 class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
-  final TextEditingController budgetController =
-  TextEditingController(text: '10000');
+  final TextEditingController budgetController = TextEditingController();
 
   final TextEditingController alertPercentageController =
-  TextEditingController(text: '80');
+      TextEditingController(text: '80');
 
   final TextEditingController expensesController =
-  TextEditingController(text: '0');
+      TextEditingController(text: '0');
 
-  double targetBudget = 10000;
+  double targetBudget = 0;
   double alertPercentage = 80;
   double totalExpenses = 0;
+  bool _saving = false;
 
   DateTime selectedMonth = DateTime.now();
-
-  // تخزين بيانات كل شهر بشكل منفصل
-  final Map<String, Map<String, double>> monthlyData = {};
 
   final Color backgroundColor = const Color(0xFFF8F9FB);
   final Color primaryColor = const Color(0xFF0F766E);
@@ -52,11 +51,6 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
     ];
 
     return '${months[selectedMonth.month - 1]} ${selectedMonth.year}';
-  }
-
-  // مفتاح الشهر
-  String get monthKey {
-    return '${selectedMonth.year}-${selectedMonth.month}';
   }
 
   // هل الشهر الحالي هو شهر اليوم؟
@@ -99,60 +93,72 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
     );
   }
 
-  // حفظ بيانات الشهر الحالي داخل الذاكرة
-  void saveCurrentMonthData() {
-    if (targetBudget <= 0) {
-      monthlyData.remove(monthKey);
-      return;
-    }
-
-    monthlyData[monthKey] = {
-      'budget': targetBudget,
-      'alert': alertPercentage,
-      'expenses': totalExpenses,
-    };
+  @override
+  void initState() {
+    super.initState();
+    _loadMonth();
   }
 
-  // تحميل بيانات الشهر المختار
-  void loadMonthData() {
-    final data = monthlyData[monthKey];
+  // بداية الشهر بصيغة YYYY-MM-DD
+  String _monthStart(DateTime d) =>
+      DateTime(d.year, d.month, 1).toIso8601String().substring(0, 10);
 
-    if (data != null) {
-      targetBudget = data['budget'] ?? 0;
-      alertPercentage = data['alert'] ?? 80;
-      totalExpenses = data['expenses'] ?? 0;
-    } else {
-      targetBudget = 0;
-      alertPercentage = 80;
-      totalExpenses = 0;
+  // تحميل بيانات الشهر من Supabase
+  Future<void> _loadMonth() async {
+    final db = Supabase.instance.client;
+    final key = _monthStart(selectedMonth);
+
+    try {
+       final budget = await db
+          .from('budgets')
+          .select('amount, alert_percent')
+          .eq('month_key', key)
+          .maybeSingle();
+
+      final summary = await db
+          .from('monthly_summaries')
+          .select('total_expense')
+          .eq('month_key', key)
+          .maybeSingle();
+
+      if (!mounted) return;
+
+      setState(() {
+        targetBudget =
+            (budget?['amount'] as num?)?.toDouble() ?? 0;
+
+        totalExpenses =
+            (summary?['total_expense'] as num?)?.toDouble() ?? 0;
+
+        alertPercentage =
+            (budget?['alert_percent'] as num?)?.toDouble() ?? 80;
+
+        budgetController.text =
+            targetBudget == 0 ? '' : formatAmount(targetBudget);
+
+        alertPercentageController.text = formatAmount(alertPercentage);
+        expensesController.text = formatAmount(totalExpenses);
+      });
+    } catch (e) {
+      if (mounted) {
+        showAppMessage(context, dbErrorMessage(e));
+      }
     }
-
-    budgetController.text =
-    targetBudget == 0 ? '' : formatAmount(targetBudget);
-
-    alertPercentageController.text =
-        formatAmount(alertPercentage);
-
-    expensesController.text =
-        formatAmount(totalExpenses);
   }
 
   // الانتقال إلى شهر آخر
   void changeMonth(DateTime newMonth) {
-    if (newMonth.isAfter(DateTime(DateTime.now().year, DateTime.now().month))) {
+    if (newMonth.isAfter(
+      DateTime(DateTime.now().year, DateTime.now().month),
+    )) {
       return;
     }
 
-    saveCurrentMonthData();
-
     setState(() {
-      selectedMonth = DateTime(
-        newMonth.year,
-        newMonth.month,
-      );
-
-      loadMonthData();
+      selectedMonth = DateTime(newMonth.year, newMonth.month);
     });
+
+    _loadMonth();
   }
 
   // الشهر السابق
@@ -194,10 +200,8 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
   void updateBudget(String value) {
     setState(() {
       targetBudget = double.tryParse(value) ?? 0;
-      saveCurrentMonthData();
     });
   }
-
   // تحديث نسبة التنبيه
   void updateAlertPercentage(String value) {
     setState(() {
@@ -206,57 +210,63 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
       if (alertPercentage > 100) {
         alertPercentage = 100;
         alertPercentageController.text = '100';
-        alertPercentageController.selection =
-            TextSelection.fromPosition(
-              TextPosition(
-                offset: alertPercentageController.text.length,
-              ),
-            );
+        alertPercentageController.selection = TextSelection.fromPosition(
+          TextPosition(offset: alertPercentageController.text.length),
+        );
       }
-
-      saveCurrentMonthData();
     });
   }
+  // حفظ الميزانية في Supabase
+  Future<void> saveBudget() async {
+  if (_saving) return;
 
-  // تحديث المصروفات
-  void updateExpenses(String value) {
-    setState(() {
-      totalExpenses = double.tryParse(value) ?? 0;
-      saveCurrentMonthData();
-    });
-  }
-
-  // حفظ الميزانية
-  void saveBudget() {
-    if (targetBudget <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid budget amount'),
-        ),
-      );
-      return;
-    }
-
-    if (alertPercentage < 0 || alertPercentage > 100) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Alert percentage must be between 0 and 100'),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      saveCurrentMonthData();
-    });
-
+  if (targetBudget <= 0) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Budget saved successfully'),
+        content: Text('Please enter a valid budget amount'),
       ),
     );
+    return;
   }
 
+  if (alertPercentage < 1 || alertPercentage > 100) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Alert percentage must be between 1 and 100'),
+      ),
+    );
+    return;
+  }
+
+  setState(() => _saving = true);
+
+  try {
+    final db = Supabase.instance.client;
+
+    await db.from('budgets').upsert({
+      'user_id': db.auth.currentUser!.id,
+      'month_key': _monthStart(selectedMonth),
+      'amount': targetBudget,
+      'alert_percent': alertPercentage.round(),
+    }, onConflict: 'user_id,month_key');
+
+    if (!mounted) return;
+
+    showAppMessage(
+      context,
+      'Budget saved successfully',
+      isError: false,
+    );
+  } catch (e) {
+    if (mounted) {
+      showAppMessage(context, dbErrorMessage(e));
+    }
+  } finally {
+    if (mounted) {
+      setState(() => _saving = false);
+    }
+  }
+}
   // حذف ميزانية الشهر المختار
   void removeBudget() {
     if (!hasBudget) {
@@ -279,20 +289,26 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
-                setState(() {
-                  monthlyData.remove(monthKey);
-
-                  targetBudget = 0;
-                  alertPercentage = 80;
-                  totalExpenses = 0;
-
-                  budgetController.clear();
-                  alertPercentageController.text = '80';
-                  expensesController.text = '0';
-                });
-
+              onPressed: () async {
                 Navigator.pop(context);
+
+                try {
+                  await Supabase.instance.client
+                      .from('budgets')
+                      .delete()
+                      .eq('month_key', _monthStart(selectedMonth));
+
+                  if (!mounted) return;
+
+                  setState(() {
+                    targetBudget = 0;
+                    budgetController.clear();
+                  });
+                } catch (e) {
+                  if (mounted) {
+                    showAppMessage(context, dbErrorMessage(e));
+                  }
+                }
               },
               child: const Text(
                 'Remove',
@@ -690,7 +706,7 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
                   children: [
                     IconButton(
                       onPressed: selectedMonth.year == 2020 &&
-                          selectedMonth.month == 1
+                              selectedMonth.month == 1
                           ? null
                           : previousMonth,
                       icon: const Icon(
@@ -852,12 +868,12 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  buildInputField(
+                   buildInputField(
                     label: 'Alert Percentage',
                     controller: alertPercentageController,
                     suffix: '%',
                     onChanged: updateAlertPercentage,
-                    allowDecimal: true,
+                    allowDecimal: false,
                   ),
 
                   const SizedBox(height: 20),
@@ -914,8 +930,9 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
                     label: 'Total Expenses',
                     controller: expensesController,
                     suffix: 'EGP',
-                    onChanged: updateExpenses,
+                    onChanged: (_) {},
                     allowDecimal: true,
+                    enabled: false,
                   ),
 
                   const SizedBox(height: 20),
@@ -1020,8 +1037,8 @@ class _MonthlyBudgetViewState extends State<MonthlyBudgetView> {
                   Expanded(
                     child: Text(
                       'Alerts are sent when you reach '
-                          '${formatAmount(alertPercentage)}% of your budget '
-                          'and when it is exceeded.',
+                      '${formatAmount(alertPercentage)}% of your budget '
+                      'and when it is exceeded.',
                       style: TextStyle(
                         fontSize: 13,
                         color: textColor,

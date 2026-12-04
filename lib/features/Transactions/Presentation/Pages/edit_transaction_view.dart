@@ -8,6 +8,9 @@ import '../../../Category/Presentation/Pages/add_category_view.dart'
 
 import '../../../../core/widgets/delete_confirmation_dialog.dart';
 
+import '../../../../core/utils/app_messages.dart';
+import '../../../Category/Data/Repositories/category_repository.dart';
+
 class EditTransactionView extends StatefulWidget {
   final TransactionModel transaction;
   final List<CategoryData> categories;
@@ -86,34 +89,38 @@ class _EditTransactionViewState extends State<EditTransactionView> {
     final newCategory = await Navigator.push<CategoryData>(
       context,
       MaterialPageRoute(
-        builder: (context) {
-          return AddCategoryView(
-            selectedType: isIncome ? 'Income' : 'Expense',
-          );
-        },
+        builder: (context) => AddCategoryView(
+          selectedType: isIncome ? 'Income' : 'Expense',
+        ),
       ),
     );
-
     if (!mounted || newCategory == null) return;
 
-    setState(() {
-      final categoryExists = widget.categories.any(
-            (category) =>
-        category.name.toLowerCase() ==
-            newCategory.name.toLowerCase() &&
-            category.type.toLowerCase() ==
-                newCategory.type.toLowerCase(),
-      );
+    final existing = widget.categories
+        .where((c) =>
+            c.name.toLowerCase() == newCategory.name.toLowerCase() &&
+            c.type.toLowerCase() == newCategory.type.toLowerCase())
+        .toList();
 
-      if (!categoryExists) {
-        widget.categories.add(newCategory);
+    CategoryData saved;
+    if (existing.isNotEmpty) {
+      saved = existing.first;
+    } else {
+      try {
+        saved = await CategoryRepository().add(newCategory);
+      } catch (e) {
+        if (mounted) showAppMessage(context, dbErrorMessage(e));
+        return;
       }
+    }
+    if (!mounted) return;
 
-      isIncome = newCategory.type.toLowerCase() == 'income';
-      selectedCategory = newCategory.name;
+    setState(() {
+      if (existing.isEmpty) widget.categories.add(saved);
+      isIncome = saved.type.toLowerCase() == 'income';
+      selectedCategory = saved.name;
     });
   }
-
   Future<void> selectDate() async {
     final pickedDate = await showDatePicker(
       context: context,
@@ -163,14 +170,19 @@ class _EditTransactionViewState extends State<EditTransactionView> {
       return;
     }
 
+    final selected =
+        availableCategories.firstWhere((c) => c.name == selectedCategory);
+
     final updatedTransaction = TransactionModel(
+      id: widget.transaction.id,
+      categoryId: selected.id,
       title: descriptionController.text.trim(),
       category: selectedCategory,
       amount: amount,
       date: selectedDate,
       isIncome: isIncome,
     );
-
+    
     Navigator.pop(context, updatedTransaction);
   }
 

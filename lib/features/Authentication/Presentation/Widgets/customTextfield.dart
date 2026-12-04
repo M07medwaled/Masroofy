@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class Customtextfield extends StatefulWidget {
@@ -6,12 +5,16 @@ class Customtextfield extends StatefulWidget {
   String hint;
   IconData? icon;
   bool isPassword;
+  TextEditingController? controller;
+  TextInputType? keyboardType;
 
   Customtextfield({
     required this.title,
     required this.hint,
     this.icon,
     this.isPassword = false,
+    this.controller,
+    this.keyboardType,
   });
 
   @override
@@ -33,6 +36,8 @@ class _CustomtextfieldState extends State<Customtextfield> {
          SizedBox(height: 4),
 
         TextField(
+          controller: widget.controller,
+          keyboardType: widget.keyboardType,
           obscureText: widget.isPassword && !isVisible,
 
           decoration: InputDecoration(

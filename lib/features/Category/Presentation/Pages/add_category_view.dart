@@ -2,18 +2,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../Transactions/Presentation/Pages/Widgets/transaction_type_selector.dart';
-// البيانات التي سترجع إلى صفحة Add Transaction
-class CategoryData {
-  final String name;
-  final String type;
-  final Color color;
+import '../../Data/Models/category_model.dart';
 
-  CategoryData({
-    required this.name,
-    required this.type,
-    required this.color,
-  });
-}
+// // البيانات التي سترجع إلى صفحة Add Transaction
+// class CategoryData {
+//   final String name;
+//   final String type;
+//   final Color color;
+
+//   CategoryData({
+//     required this.name,
+//     required this.type,
+//     required this.color,
+//   });
+// }
 
 class AddCategoryView extends StatefulWidget {
   final String selectedType;
@@ -69,6 +71,12 @@ class _AddCategoryViewState extends State<AddCategoryView> {
         const SnackBar(
           content: Text('Please enter category name'),
         ),
+      );
+      return;
+    }
+    if (selectedType.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a type')),
       );
       return;
     }
