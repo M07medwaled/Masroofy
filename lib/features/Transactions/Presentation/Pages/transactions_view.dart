@@ -8,17 +8,21 @@ import 'Widgets/transaction_filter_sheet.dart';
 import 'Widgets/transaction_list_item.dart';
 import 'Widgets/transaction_search_bar.dart';
 import 'edit_transaction_view.dart';
+import '../../../../core/utils/app_messages.dart';
+import '../../Data/Repositories/transaction_repository.dart';
 
 class TransactionsView extends StatefulWidget {
   final List<TransactionModel>? transactions;
   final VoidCallback? onAddTransaction;
   final List<CategoryData> categories;
+  final Future<void> Function()? onChanged;
 
   const TransactionsView({
     super.key,
     this.transactions,
     this.onAddTransaction,
     required this.categories,
+    this.onChanged,
   });
 
   @override
@@ -33,6 +37,41 @@ class _TransactionsViewState extends State<TransactionsView> {
 
   static const Color backgroundColor = Color(0xFFF8F9FB);
   static const Color secondaryColor = Color(0xFF3E4947);
+
+  final _repo = TransactionRepository();
+
+  Future<void> _openEdit(TransactionModel t) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditTransactionView(
+          transaction: t,
+          categories: widget.categories,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null || t.id == null) return;
+
+    try {
+      if (result == 'deleted') {
+        await _repo.delete(t.id!);
+      } else if (result is TransactionModel) {
+        await _repo.update(
+          t.id!,
+          categoryId: result.categoryId!,
+          amount: result.amount!,
+          isIncome: result.isIncome!,
+          description: result.title ?? '',
+          date: result.date!,
+        );
+      }
+
+      await widget.onChanged?.call();
+    } catch (e) {
+      if (mounted) showAppMessage(context, dbErrorMessage(e));
+    }
+  }
 
   double get transactionsMaxAmount {
     final amounts = (widget.transactions ?? [])
@@ -131,7 +170,7 @@ class _TransactionsViewState extends State<TransactionsView> {
 
     return true;
   }
-
+  
   // Open Filter Sheet
   void openFilterSheet() {
     showModalBottomSheet<void>(
@@ -142,6 +181,7 @@ class _TransactionsViewState extends State<TransactionsView> {
         return TransactionFilterSheet(
           categories: widget.categories,
           maxAmount: transactionsMaxAmount,
+          initial: advancedFilters,
           onChanged: (result) {
             setState(() {
               advancedFilters = result;
@@ -155,8 +195,18 @@ class _TransactionsViewState extends State<TransactionsView> {
 
   String _formatDate(DateTime date) {
     const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
     ];
 
     return '${months[date.month - 1]} ${date.day}';
@@ -181,8 +231,8 @@ class _TransactionsViewState extends State<TransactionsView> {
   }
 
   Map<DateTime?, List<TransactionModel>> _groupTransactions(
-      List<TransactionModel> transactions,
-      ) {
+    List<TransactionModel> transactions,
+  ) {
     final groups = <DateTime?, List<TransactionModel>>{};
 
     for (final transaction in transactions) {
@@ -207,6 +257,7 @@ class _TransactionsViewState extends State<TransactionsView> {
       for (final key in sortedKeys) key: groups[key]!,
     };
   }
+
   @override
   Widget build(BuildContext context) {
     final transactions = filteredTransactions;
@@ -251,94 +302,84 @@ class _TransactionsViewState extends State<TransactionsView> {
             else if (widget.transactions!.isEmpty)
               _buildEmptyState()
             else if (transactions.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('No transactions found'),
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text('No transactions found'),
+                ),
+              )
+            else
+              ...groups.entries.map((entry) {
+                final date = entry.key;
+                final items = entry.value;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _getDateTitle(date),
+                              style: const TextStyle(
+                                color: secondaryColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            Text(
+                              '${items.length} items',
+                              style: const TextStyle(
+                                color: secondaryColor,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x0C000000),
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            for (int i = 0; i < items.length; i++) ...[
+                              TransactionListItem(
+                                transaction: items[i],
+                                onTap: () => _openEdit(items[i]),
+                              ),
+                              if (i != items.length - 1)
+                                const Divider(
+                                  height: 1,
+                                  indent: 16,
+                                  endIndent: 16,
+                                  color: Color(0xFFF2F4F6),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              else
-                ...groups.entries.map((entry) {
-                  final date = entry.key;
-                  final items = entry.value;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _getDateTitle(date),
-                                style: const TextStyle(
-                                  color: secondaryColor,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                              Text(
-                                '${items.length} items',
-                                style: const TextStyle(
-                                  color: secondaryColor,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 2,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              for (int i = 0; i < items.length; i++) ...[
-                                TransactionListItem(
-                                  transaction: items[i],
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => EditTransactionView(
-                                          transaction: items[i],
-                                          categories: widget.categories,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                if (i != items.length - 1)
-                                  const Divider(
-                                    height: 1,
-                                    indent: 16,
-                                    endIndent: 16,
-                                    color: Color(0xFFF2F4F6),
-                                  ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                );
+              }),
           ],
         ),
       ),

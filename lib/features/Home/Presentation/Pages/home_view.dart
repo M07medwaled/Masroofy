@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../Core/Widgets/customAppBar.dart';
 import '../../../../Core/Widgets/custom_bottom_navigation_bar.dart';
 
 import '../../../Notifications/Presentation/Pages/notifications_view.dart';
@@ -14,7 +13,14 @@ import 'Widgets/balance_card.dart';
 import 'Widgets/income_expenses_card.dart';
 import 'Widgets/monthly_budget_card.dart';
 import 'Widgets/recent_transaction_item.dart';
+import '../../../../core/utils/app_messages.dart';
+import '../../../Category/Data/Repositories/category_repository.dart';
+import '../../../Transactions/Data/Repositories/transaction_repository.dart';
 
+import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../Profile/Presentation/Pages/monthly_budget_view.dart';
+import '../../../../core/widgets/customAppBar.dart';
 
 class HomeView extends StatefulWidget {
   final String? userName;
@@ -52,137 +58,90 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   int currentIndex = 0;
-  final List<CategoryData> categories = [
-    // Income Categories
-    CategoryData(
-      name: 'Salary',
-      type: 'Income',
-      color: Color(0xFF0F766E),
-    ),
-    CategoryData(
-      name: 'Freelance',
-      type: 'Income',
-      color: Color(0xFF16A34A),
-    ),
-    CategoryData(
-      name: 'Investment',
-      type: 'Income',
-      color: Color(0xFF0284C7),
-    ),
-    CategoryData(
-      name: 'Gift',
-      type: 'Income',
-      color: Color(0xFF8B5CF6),
-    ),
 
-    // Expense Categories
-    CategoryData(
-      name: 'Groceries',
-      type: 'Expense',
-      color: Color(0xFF16A34A),
-    ),
-    CategoryData(
-      name: 'Coffee & Dining',
-      type: 'Expense',
-      color: Color(0xFFD97706),
-    ),
-    CategoryData(
-      name: 'Transport',
-      type: 'Expense',
-      color: Color(0xFF0284C7),
-    ),
-    CategoryData(
-      name: 'Utilities',
-      type: 'Expense',
-      color: Color(0xFF6366F1),
-    ),
-  ];
-  List<TransactionModel> demoTransactions = [
-    TransactionModel(
-      title: 'Monthly Salary',
-      category: 'Salary',
-      amount: 15000,
-      date: DateTime.now(),
-      isIncome: true,
-    ),
-    TransactionModel(
-      title: 'Grocery Shopping',
-      category: 'Groceries',
-      amount: 850,
-      date: DateTime.now(),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Restaurant Dinner',
-      category: 'Food',
-      amount: 450,
-      date: DateTime.now(),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Freelance Project',
-      category: 'Freelance',
-      amount: 2500,
-      date: DateTime.now().subtract(
-        const Duration(days: 1),
-      ),
-      isIncome: true,
-    ),
-    TransactionModel(
-      title: 'Uber Ride',
-      category: 'Transport',
-      amount: 120,
-      date: DateTime.now().subtract(
-        const Duration(days: 1),
-      ),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Medical Checkup',
-      category: 'Health',
-      amount: 700,
-      date: DateTime.now().subtract(
-        const Duration(days: 2),
-      ),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Monthly Salary Bonus',
-      category: 'Salary',
-      amount: 3000,
-      date: DateTime.now().subtract(
-        const Duration(days: 3),
-      ),
-      isIncome: true,
-    ),
-    TransactionModel(
-      title: 'Electricity Bill',
-      category: 'Utilities',
-      amount: 600,
-      date: DateTime.now().subtract(
-        const Duration(days: 4),
-      ),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Supermarket Shopping',
-      category: 'Groceries',
-      amount: 1200,
-      date: DateTime.now().subtract(
-        const Duration(days: 5),
-      ),
-      isIncome: false,
-    ),
-    TransactionModel(
-      title: 'Taxi Ride',
-      category: 'Transport',
-      amount: 90,
-      date: DateTime.now().subtract(
-        const Duration(days: 7),
-      ),
-      isIncome: false,
-    ),
-  ];
+  final _categoryRepo = CategoryRepository();
+  final _txnRepo = TransactionRepository();
+
+  List<CategoryData> categories = [];
+  List<TransactionModel> transactions = [];
+
+  String? _userName;
+  String? _currentMonth;
+  double? _totalBalance;
+  double? _totalIncome;
+  double? _totalExpenses;
+  double? _monthlyBudget;
+  double? _budgetSpent;
+  bool _loading = true;
+
+  int _unread = 0;
+  bool _notifInit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    final db = Supabase.instance.client;
+    final now = DateTime.now();
+    final monthStart =
+        DateTime(now.year, now.month, 1).toIso8601String().substring(0, 10);
+
+    try {
+      final cats = await _categoryRepo.getAll();
+      final txns = await _txnRepo.getAll();
+      final profile = await db.from('profiles').select('name').single();
+      final dash =
+          await db.rpc('get_dashboard', params: {'p_month': monthStart});
+      final budget = await db
+          .from('budgets')
+          .select('amount')
+          .eq('month_key', monthStart)
+          .maybeSingle();
+      final unreadRows = await db
+          .from('notifications')
+          .select('title, body')
+          .eq('is_read', false)
+          .order('created_at', ascending: false);
+
+      final rows = dash as List;
+      final row =
+          rows.isNotEmpty ? rows.first as Map<String, dynamic> : null;
+      final income = (row?['month_income'] as num?)?.toDouble() ?? 0;
+      final expense = (row?['month_expense'] as num?)?.toDouble() ?? 0;
+      final prevUnread = _unread;
+
+      if (!mounted) return;
+
+      setState(() {
+        categories = cats;
+        transactions = txns;
+        _userName = profile['name'] as String?;
+        _currentMonth = DateFormat('MMMM yyyy').format(now);
+        _totalBalance = (row?['total_balance'] as num?)?.toDouble() ?? 0;
+        _totalIncome = income;
+        _totalExpenses = expense;
+        _monthlyBudget = (budget?['amount'] as num?)?.toDouble();
+        _budgetSpent = expense;
+        _unread = unreadRows.length;
+        _loading = false;
+      });
+
+      // a new notification arrived since the last load
+      if (_notifInit && unreadRows.length > prevUnread) {
+        final n = unreadRows.first;
+        showAppMessage(context, '${n['title']}: ${n['body']}', isError: false);
+      }
+
+      _notifInit = true;
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      showAppMessage(context, dbErrorMessage(e));
+    }
+  }
 
   static const Color primaryColor = Color(0xFF0F766E);
   static const Color backgroundColor = Color(0xFFF8F9FB);
@@ -194,47 +153,50 @@ class _HomeViewState extends State<HomeView> {
     final pages = [
       _buildHomeContent(),
       TransactionsView(
-        // transactions: widget.recentTransactions,
-        transactions: demoTransactions,
-        // transactions: [],
-        // transactions: null,
+        transactions: transactions,
         onAddTransaction: () {
           setState(() {
             currentIndex = 2;
           });
         },
-        // categories: [],
         categories: categories,
+        onChanged: loadData,
       ),
       AddTransactionView(
         categories: categories,
         onCategoriesChanged: () {
           setState(() {});
         },
+        onTransactionsChanged: () async {
+          await loadData();
+          if (mounted) setState(() => currentIndex = 1);
+        },
       ),
-      ProfileView(
-        userName: widget.userName ?? 'User',
+            ProfileView(
+        userName: _userName ?? 'User',
+        onChanged: loadData,
       ),
     ];
-
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: CustomAppBar(
         title: currentIndex == 0
             ? 'Home'
             : currentIndex == 1
-            ? 'Transactions'
-            : currentIndex == 2
-            ? 'Add Transaction'
-            : 'Profile',
+                ? 'Transactions'
+                : currentIndex == 2
+                    ? 'Add Transaction'
+                    : 'Profile',
         icon: Icons.notifications_none,
-        ontap: () {
-          Navigator.push(
+        showDot: _unread > 0,
+        ontap: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => const NotificationsView(),
             ),
           );
+          loadData();
         },
       ),
       body: IndexedStack(
@@ -247,14 +209,17 @@ class _HomeViewState extends State<HomeView> {
           setState(() {
             currentIndex = index;
           });
+
+          if (index == 0) {
+            loadData();
+          }
         },
       ),
     );
   }
-
   // Home Content
   Widget _buildHomeContent() {
-    if (widget.isLoading) {
+    if (_loading) {
       return const Center(
         child: CircularProgressIndicator(
           color: primaryColor,
@@ -272,24 +237,37 @@ class _HomeViewState extends State<HomeView> {
           const SizedBox(height: 24),
 
           BalanceCard(
-            totalBalance: widget.totalBalance,
+            totalBalance: _totalBalance,
           ),
 
           const SizedBox(height: 16),
 
           IncomeExpensesCard(
-            totalIncome: widget.totalIncome,
-            totalExpenses: widget.totalExpenses,
+            totalIncome: _totalIncome,
+            totalExpenses: _totalExpenses,
           ),
 
           const SizedBox(height: 24),
 
-          MonthlyBudgetCard(
-            monthlyBudget: widget.monthlyBudget,
-            budgetSpent: widget.budgetSpent,
-          ),
+          if (_monthlyBudget != null && _monthlyBudget! > 0) ...[
+            GestureDetector(
+              onTap: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MonthlyBudgetView(),
+                  ),
+                );
 
-          const SizedBox(height: 24),
+                await loadData();
+              },
+              child: MonthlyBudgetCard(
+                monthlyBudget: _monthlyBudget,
+                budgetSpent: _budgetSpent,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
           _buildRecentTransactions(),
         ],
@@ -313,7 +291,7 @@ class _HomeViewState extends State<HomeView> {
               ),
             ),
             Text(
-              widget.userName ?? 'User',
+              _userName ?? 'User',
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -332,7 +310,7 @@ class _HomeViewState extends State<HomeView> {
             borderRadius: BorderRadius.circular(30),
           ),
           child: Text(
-            widget.currentMonth ?? '--',
+            _currentMonth ?? '--',
             style: const TextStyle(
               color: primaryColor,
               fontSize: 12,
@@ -346,7 +324,7 @@ class _HomeViewState extends State<HomeView> {
 
   // Recent Transactions
   Widget _buildRecentTransactions() {
-    final transactions = widget.recentTransactions;
+    final transactions = this.transactions.take(5).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,7 +340,6 @@ class _HomeViewState extends State<HomeView> {
                 color: textColor,
               ),
             ),
-
             TextButton(
               onPressed: () {
                 setState(() {
@@ -383,17 +360,13 @@ class _HomeViewState extends State<HomeView> {
 
         const SizedBox(height: 12),
 
-        if (transactions == null)
-          const Center(
-            child: Text('Transactions are not available'),
-          )
-        else if (transactions.isEmpty)
+        if (transactions.isEmpty)
           const Center(
             child: Text('No transactions yet'),
           )
         else
           ...transactions.map(
-                (transaction) => RecentTransactionItem(
+            (transaction) => RecentTransactionItem(
               transaction: transaction,
             ),
           ),

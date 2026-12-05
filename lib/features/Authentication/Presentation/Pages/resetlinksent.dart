@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/customAppBar.dart';
 import '../Widgets/customButton.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../../core/utils/app_messages.dart';
+
 class ResetLinkSent extends StatelessWidget {
   final String email;
 
@@ -173,7 +177,22 @@ class ResetLinkSent extends StatelessWidget {
 
               TextButton(
                 onPressed: () {
-                  print('Resend email');
+                                    () async {
+                    try {
+                      await Supabase.instance.client.auth.resetPasswordForEmail(
+                        email,
+                        redirectTo: 'io.supabase.masroofy://reset-callback/',
+                      );
+                      if (context.mounted) {
+                        showAppMessage(context, 'Reset link sent again',
+                            isError: false);
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        showAppMessage(context, authErrorMessage(e));
+                      }
+                    }
+                  }();
                 },
 
                 child: const Text(

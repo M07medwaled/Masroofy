@@ -25,24 +25,9 @@ class TransactionListItem extends StatelessWidget {
   }
 
   Color _getCategoryColor() {
-    if (transaction.isIncome == true) {
-      return primaryColor;
-    }
-
-    switch (transaction.category?.toLowerCase()) {
-      case 'groceries':
-        return const Color(0xFF7F4025);
-      case 'food':
-        return const Color(0xFF9C573A);
-      case 'transport':
-        return const Color(0xFF55615F);
-      case 'health':
-        return expenseColor;
-      default:
-        return secondaryColor;
-    }
+    return transaction.categoryColor ?? secondaryColor;
   }
-
+  
   @override
   Widget build(BuildContext context) {
     final isIncome = transaction.isIncome;

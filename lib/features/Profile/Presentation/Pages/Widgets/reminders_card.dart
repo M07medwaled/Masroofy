@@ -1,18 +1,27 @@
-
 import 'package:flutter/material.dart';
 import 'reminder_item.dart';
 
-class RemindersCard extends StatefulWidget {
-  const RemindersCard({super.key});
+class RemindersCard extends StatelessWidget {
+  final bool dailyReminder;
+  final String dailyTime;
+  final bool budgetAlerts;
+  final bool monthlySummary;
+  final VoidCallback onPickTime;
+  final ValueChanged<bool> onDailyChanged;
+  final ValueChanged<bool> onBudgetChanged;
+  final ValueChanged<bool> onSummaryChanged;
 
-  @override
-  State<RemindersCard> createState() => _RemindersCardState();
-}
-
-class _RemindersCardState extends State<RemindersCard> {
-  bool dailyReminder = true;
-  bool budgetAlerts = true;
-  bool monthlySummary = false;
+  const RemindersCard({
+    super.key,
+    required this.dailyReminder,
+    required this.dailyTime,
+    required this.budgetAlerts,
+    required this.monthlySummary,
+    required this.onPickTime,
+    required this.onDailyChanged,
+    required this.onBudgetChanged,
+    required this.onSummaryChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +42,6 @@ class _RemindersCardState extends State<RemindersCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Title
           const Text(
             'REMINDERS',
             style: TextStyle(
@@ -47,50 +55,33 @@ class _RemindersCardState extends State<RemindersCard> {
 
           const SizedBox(height: 8),
 
-          // Daily Reminder
-          ReminderItem(
-            title: 'Daily Reminder',
-            subtitle: '9:00 PM',
-            value: dailyReminder,
-            onChanged: (value) {
-              setState(() {
-                dailyReminder = value;
-              });
-            },
+          // Daily Reminder (tap the row to change the time)
+          InkWell(
+            onTap: onPickTime,
+            child: ReminderItem(
+              title: 'Daily Reminder',
+              subtitle: dailyTime,
+              value: dailyReminder,
+              onChanged: onDailyChanged,
+            ),
           ),
 
-          const Divider(
-            height: 1,
-            color: Color(0xFFEDEEF0),
-          ),
+          const Divider(height: 1, color: Color(0xFFEDEEF0)),
 
-          // Budget Alerts
           ReminderItem(
             title: 'Budget Alerts',
-            subtitle: 'Notify when nearing 80% of limit',
+            subtitle: 'Notify when nearing your budget limit',
             value: budgetAlerts,
-            onChanged: (value) {
-              setState(() {
-                budgetAlerts = value;
-              });
-            },
+            onChanged: onBudgetChanged,
           ),
 
-          const Divider(
-            height: 1,
-            color: Color(0xFFEDEEF0),
-          ),
+          const Divider(height: 1, color: Color(0xFFEDEEF0)),
 
-          // Monthly Summary
           ReminderItem(
             title: 'Monthly Summary',
             subtitle: 'End-of-month spending digest',
             value: monthlySummary,
-            onChanged: (value) {
-              setState(() {
-                monthlySummary = value;
-              });
-            },
+            onChanged: onSummaryChanged,
           ),
         ],
       ),
