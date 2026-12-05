@@ -35,12 +35,14 @@ class FilterCategory {
 class TransactionFilterSheet extends StatefulWidget {
   final List<CategoryData> categories;
   final double maxAmount;
+  final TransactionFilterOptions? initial;
   final ValueChanged<TransactionFilterOptions>? onChanged;
 
   const TransactionFilterSheet({
     super.key,
     required this.categories,
     required this.maxAmount,
+    this.initial,
     this.onChanged,
   });
 
@@ -56,64 +58,31 @@ class TransactionFilterSheet extends StatefulWidget {
 class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
   String selectedType = 'All';
   List<String> selectedCategories = [];
-  String selectedTimeframe = 'This Month';
+  String selectedTimeframe = 'All Time';
 
   DateTimeRange? customDateRange;
 
-  // Default Categories
-  final List<FilterCategory> defaultCategories = const [
-    FilterCategory(
-      name: 'Salary',
-      color: Color(0xFF005C55),
-    ),
-    FilterCategory(
-      name: 'Groceries',
-      color: Color(0xFF9C573A),
-    ),
-    FilterCategory(
-      name: 'Coffee & Dining',
-      color: Color(0xFF7F4025),
-    ),
-    FilterCategory(
-      name: 'Transport',
-      color: Color(0xFF55615F),
-    ),
-    FilterCategory(
-      name: 'Utilities',
-      color: Color(0xFFBA1A1A),
-    ),
-    FilterCategory(
-      name: 'Shopping',
-      color: Color(0xFF80D5CB),
-    ),
-    FilterCategory(
-      name: 'Freelance',
-      color: Color(0xFF9C573A),
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    final i = widget.initial;
+    if (i != null) {
+      selectedType = i.type;
+      selectedCategories = List<String>.from(i.categories);
+      selectedTimeframe = i.timeframe;
+      customDateRange = i.customDateRange;
+    }
+  }
 
-  // Combine Default Categories and User Categories
+  // the user's own categories only (no defaults)
   List<FilterCategory> get allCategories {
-    final List<FilterCategory> result = [
-      ...defaultCategories,
-    ];
-
-    for (var category in widget.categories) {
-      final alreadyExists = result.any(
-            (item) =>
-        item.name.toLowerCase() == category.name.toLowerCase(),
-      );
-
-      if (!alreadyExists) {
-        result.add(
-          FilterCategory(
-            name: category.name,
-            color: category.color,
-          ),
-        );
+    final seen = <String>{};
+    final result = <FilterCategory>[];
+    for (final c in widget.categories) {
+      if (seen.add(c.name)) {
+        result.add(FilterCategory(name: c.name, color: c.color));
       }
     }
-
     return result;
   }
 
@@ -134,7 +103,7 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
     setState(() {
       selectedType = 'All';
       selectedCategories.clear();
-      selectedTimeframe = 'This Month';
+      selectedTimeframe = 'All Time';
       customDateRange = null;
     });
 
@@ -236,18 +205,16 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
                     ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.white
-                          : Colors.transparent,
+                      color: isSelected ? Colors.white : Colors.transparent,
                       borderRadius: BorderRadius.circular(9999),
                       boxShadow: isSelected
                           ? const [
-                        BoxShadow(
-                          color: Color(0x0C000000),
-                          blurRadius: 2,
-                          offset: Offset(0, 1),
-                        ),
-                      ]
+                              BoxShadow(
+                                color: Color(0x0C000000),
+                                blurRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ]
                           : [],
                     ),
                     child: Text(
@@ -355,10 +322,10 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
               ),
               child: isSelected
                   ? const Icon(
-                Icons.check,
-                size: 14,
-                color: Colors.white,
-              )
+                      Icons.check,
+                      size: 14,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ],
@@ -375,6 +342,16 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildSectionTitle('Timeframe'),
+
+        buildTimeframeOption(
+          icon: Icons.all_inclusive,
+          title: 'All Time',
+          subtitle: '',
+          isSelected: selectedTimeframe == 'All Time',
+          onTap: () => selectTimeframe('All Time'),
+        ),
+
+        const SizedBox(height: 8),
 
         buildTimeframeOption(
           icon: Icons.calendar_month,
@@ -402,7 +379,7 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
           subtitle: customDateRange == null
               ? ''
               : '${formatDate(customDateRange!.start)} - '
-              '${formatDate(customDateRange!.end)}',
+                  '${formatDate(customDateRange!.end)}',
           isSelected: selectedTimeframe == 'Custom Range',
           onTap: () => selectTimeframe('Custom Range'),
         ),
@@ -446,7 +423,7 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
           runSpacing: 8,
           children: categories.map((category) {
             final isSelected =
-            selectedCategories.contains(category.name);
+                selectedCategories.contains(category.name);
 
             return FilterChip(
               label: Row(
@@ -542,7 +519,7 @@ class _TransactionFilterSheetState extends State<TransactionFilterSheet> {
 
               const SizedBox(height: 24),
 
-              // Categories: Default + User Categories
+              // Categories: User Categories Only
               buildCategoriesSection(),
 
               const SizedBox(height: 24),

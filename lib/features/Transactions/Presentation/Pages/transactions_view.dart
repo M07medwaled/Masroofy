@@ -170,7 +170,7 @@ class _TransactionsViewState extends State<TransactionsView> {
 
     return true;
   }
-
+  
   // Open Filter Sheet
   void openFilterSheet() {
     showModalBottomSheet<void>(
@@ -181,6 +181,7 @@ class _TransactionsViewState extends State<TransactionsView> {
         return TransactionFilterSheet(
           categories: widget.categories,
           maxAmount: transactionsMaxAmount,
+          initial: advancedFilters,
           onChanged: (result) {
             setState(() {
               advancedFilters = result;
